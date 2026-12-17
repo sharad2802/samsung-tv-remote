@@ -1,0 +1,146 @@
+{
+  "package.json": {
+    "mtime": 1797492259.7616487,
+    "seen": 1797492419.8416505,
+    "ast_hash": "462d798ae83f10ff178b3e628ec32828",
+    "semantic_hash": ""
+  },
+  "public/sw.js": {
+    "mtime": 1797491929.7198882,
+    "seen": 1797492419.8416524,
+    "ast_hash": "e15d371623664121c41761b5b2cbae4c",
+    "semantic_hash": ""
+  },
+  "server.js": {
+    "mtime": 1797492287.580965,
+    "seen": 1797492419.8416555,
+    "ast_hash": "32a56f9fa7b7a356937d61d0b4158a65",
+    "semantic_hash": ""
+  },
+  "public/index.html": {
+    "mtime": 1797492259.7625349,
+    "seen": 1797492419.8416612,
+    "ast_hash": "174a63ec02670d0589f7b140151aec2e",
+    "semantic_hash": ""
+  },
+  "public/icons/apple-touch-icon.png": {
+    "mtime": 1797410311.4859476,
+    "seen": 1797490962.9771028,
+    "ast_hash": "a915537dc6202c73cda126465c4f2f87",
+    "semantic_hash": ""
+  },
+  "public/icons/icon-192.png": {
+    "mtime": 1797410310.9950156,
+    "seen": 1797490962.9771073,
+    "ast_hash": "7eeac76cea99b18d01c854313579d00c",
+    "semantic_hash": ""
+  },
+  "public/icons/icon-512.png": {
+    "mtime": 1797410311.195855,
+    "seen": 1797490962.977108,
+    "ast_hash": "fb9d7d4abd77ff9d340aab0833ad0fb8",
+    "semantic_hash": ""
+  },
+  "public/icons/icon.svg": {
+    "mtime": 1797410308.4020197,
+    "seen": 1797490962.9771087,
+    "ast_hash": "b6a5192c3e5f6b8403c8f2a280ee80d3",
+    "semantic_hash": ""
+  },
+  "public/icons/maskable-512.png": {
+    "mtime": 1797410311.3488533,
+    "seen": 1797490962.97711,
+    "ast_hash": "d3e8a3a8e2aba7b279cb183e954cf9ef",
+    "semantic_hash": ""
+  },
+  "public/icons/maskable.svg": {
+    "mtime": 1797410308.4952853,
+    "seen": 1797490962.9771109,
+    "ast_hash": "7d4a263568e3a056d8fc46f8132193eb",
+    "semantic_hash": ""
+  },
+  "install-service.sh": {
+    "mtime": 1797492259.761839,
+    "seen": 1797492419.8416464,
+    "ast_hash": "419027467501b5710e1510c3a2fa5db6",
+    "semantic_hash": ""
+  },
+  "qr.js": {
+    "mtime": 1797492246.0903966,
+    "seen": 1797492419.8416543,
+    "ast_hash": "26c91d6902c5646232c2b1ad2617079d",
+    "semantic_hash": ""
+  },
+  ".claude/settings.json": {
+    "mtime": 1797491426.9985514,
+    "seen": 1797492419.841638,
+    "ast_hash": "0a0ef578e59e2bb38c69f1dcb49a0e1a",
+    "semantic_hash": ""
+  },
+  ".claude/CLAUDE.md": {
+    "mtime": 1797491427.002407,
+    "seen": 1797492419.8416572,
+    "ast_hash": "9b31786b637be3c13978bec4c2330752",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1797491426.9983683,
+    "seen": 1797492419.8416584,
+    "ast_hash": "83002ea5db332b40a385c8bc35c52169",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1797492418.6808136,
+    "seen": 1797492419.84166,
+    "ast_hash": "cab6545a95f669833373e0d791b0f88b",
+    "semantic_hash": ""
+  },
+  "public/qr.html": {
+    "mtime": 1797492246.0882876,
+    "seen": 1797492419.8416624,
+    "ast_hash": "6832995c1c3415c04eae366979f1ccd1",
+    "semantic_hash": ""
+  },
+  "docs/hero.png": {
+    "mtime": 1797492345.8310595,
+    "seen": 1797492419.841664,
+    "ast_hash": "f1a8aba8608d018792eaf25e98ac329c",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/apps-night.png": {
+    "mtime": 1797492319.5885422,
+    "seen": 1797492419.8416653,
+    "ast_hash": "c0c947e389b4e06a95f9dd479f774f78",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/frame-night.png": {
+    "mtime": 1797492320.4343429,
+    "seen": 1797492419.8416662,
+    "ast_hash": "467f2f977d605dd68e37fee962319190",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/remote-day.png": {
+    "mtime": 1797492321.6064417,
+    "seen": 1797492419.841668,
+    "ast_hash": "2bcf1c6b684630413313b75c6d3a1e0e",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/remote-night.png": {
+    "mtime": 1797492318.5106585,
+    "seen": 1797492419.841669,
+    "ast_hash": "41db4b0cac7eef836b2638c91c931fad",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/settings-day.png": {
+    "mtime": 1797492322.5476491,
+    "seen": 1797492419.841671,
+    "ast_hash": "88eed64aaeeeb9a01971c83001f8b113",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1797492225.4270551,
+    "seen": 1797492419.8416853,
+    "ast_hash": "500e0c03e9e0244cf72f8657594eecef",
+    "semantic_hash": ""
+  }
+}

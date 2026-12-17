@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan to open the remote</title>
+<style>
+  :root { color-scheme: light dark; --bg:#e9ecf3; --card:#f4f6fb; --text:#1d2230; --dim:#6a7285; --accent:#3f7fee; --sh:8px 8px 18px #c9cdd9, -8px -8px 18px #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161c; --card:#1a1d25; --text:#e8eaf0; --dim:#8f97aa; --sh:8px 8px 18px #0c0d11, -8px -8px 18px #20232d; } }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, -apple-system, sans-serif; display:grid; place-items:start center; padding:40px 20px; }
+  main { width:min(960px,100%); }
+  h1 { margin:0 0 6px; font-size:28px; font-weight:650; }
+  p { margin:0 0 28px; color:var(--dim); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:24px; }
+  .card { background:var(--card); border-radius:28px; padding:22px; box-shadow:var(--sh); text-align:center; }
+  .card svg { width:100%; max-width:260px; height:auto; border-radius:18px; display:block; margin:0 auto 16px; }
+  .card h2 { margin:0 0 4px; font-size:16px; font-weight:600; }
+  .card code { color:var(--accent); font-size:14px; word-break:break-all; }
+  .empty { color:var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Scan to open the remote</h1>
+  <p>Point your phone camera at a code. Use the secure one to install the app and use the microphone.</p>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+fetch('/api/links').then((r) => r.json()).then(({ links }) => {
+  const grid = document.getElementById('grid');
+  if (!links.length) { grid.innerHTML = '<p class="empty">No network address found. Connect to Wi-Fi and reload.</p>'; return; }
+  for (const l of links) {
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = l.svg + '<h2></h2><code></code>';
+    card.querySelector('h2').textContent = l.label;
+    card.querySelector('code').textContent = l.url;
+    grid.appendChild(card);
+  }
+});
+</script>
+</body>
+</html>

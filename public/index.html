@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6aa6ff" media="(prefers-color-scheme: light)" class="tc" data-l="1">
+<meta name="theme-color" content="#1b3f94" media="(prefers-color-scheme: dark)" class="tc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TV Remote">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>Samsung TV Remote</title>
+<script>
+  try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+</script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#060607; --text:#e9eaee; --dim:#8b8f99; --accent:#4b94ff; --danger:#ff5468; --ok:#4fd49a; --warn:#f0b455;
+    --btn-bg:linear-gradient(145deg,#232327,#131316);
+    --btn-sh:0 8px 16px -4px rgba(0,0,0,.85), 0 1px 0 rgba(255,255,255,.04), inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 0 1px rgba(255,255,255,.035);
+    --btn-in:inset 0 4px 10px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.04);
+    --well:#0c0c0e; --well-sh:inset 0 3px 8px rgba(0,0,0,.85), inset 0 0 0 1px rgba(255,255,255,.04);
+    --glow:rgba(75,148,255,.5); --line:rgba(255,255,255,.08); --field:#0d0d10; --sheet:#141417;
+    --r:18px; --ease:cubic-bezier(.22,.9,.3,1); --tabbar:68px;
+    font-family: ui-rounded, "SF Pro Rounded", "Avenir Next", system-ui, sans-serif;
+  }
+  :root[data-theme="light"] {
+    color-scheme:light;
+    --bg:#e8eaef; --text:#262a33; --dim:#767c8a; --accent:#2f73e8; --danger:#ec3f56; --ok:#1fa97a; --warn:#c98611;
+    --btn-bg:linear-gradient(145deg,#ffffff,#eceef3);
+    --btn-sh:7px 7px 15px rgba(160,168,184,.55), -7px -7px 15px rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.7);
+    --btn-in:inset 4px 4px 9px rgba(160,168,184,.55), inset -4px -4px 9px rgba(255,255,255,.95);
+    --well:#e3e6ec; --well-sh:inset 4px 4px 9px rgba(160,168,184,.5), inset -4px -4px 9px rgba(255,255,255,.9);
+    --glow:rgba(47,115,232,.4); --line:rgba(40,50,70,.1); --field:#eef0f4; --sheet:#eceef3;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+      --bg:#e8eaef; --text:#262a33; --dim:#767c8a; --accent:#2f73e8; --danger:#ec3f56; --ok:#1fa97a; --warn:#c98611;
+      --btn-bg:linear-gradient(145deg,#ffffff,#eceef3);
+      --btn-sh:7px 7px 15px rgba(160,168,184,.55), -7px -7px 15px rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.7);
+      --btn-in:inset 4px 4px 9px rgba(160,168,184,.55), inset -4px -4px 9px rgba(255,255,255,.95);
+      --well:#e3e6ec; --well-sh:inset 4px 4px 9px rgba(160,168,184,.5), inset -4px -4px 9px rgba(255,255,255,.9);
+      --glow:rgba(47,115,232,.4); --line:rgba(40,50,70,.1); --field:#eef0f4; --sheet:#eceef3;
+    }
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { background:var(--bg); }
+  body { margin:0; color:var(--text); background:var(--bg); min-height:100dvh; display:flex; justify-content:center; transition:background .3s, color .3s;
+         padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  body::before { content:""; position:fixed; left:0; right:0; top:0; height:calc(180px + env(safe-area-inset-top)); background:linear-gradient(var(--tint, transparent), transparent); pointer-events:none; z-index:0; }
+  main { position:relative; z-index:1; width:100%; max-width:420px; padding:12px 18px calc(var(--tabbar) + env(safe-area-inset-bottom) + 40px); }
+  button { font:inherit; color:inherit; border:0; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  [hidden] { display:none !important; }
+  svg.i { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  svg.i.fill { fill:currentColor; stroke:none; }
+
+  /* raised button base */
+  .nb { background:var(--btn-bg); box-shadow:var(--btn-sh); transition:box-shadow .18s, transform .12s var(--ease), color .2s; }
+  .nb:active { box-shadow:var(--btn-in); transform:scale(.97); }
+  .sent { animation:sent .5s var(--ease); }
+  @keyframes sent { 0% { outline:0 solid var(--glow); } 30% { outline:3px solid var(--glow); outline-offset:1px; } 100% { outline:6px solid transparent; outline-offset:4px; } }
+  .fail { animation:fail .3s; }
+  @keyframes fail { 20%,60% { transform:translateX(-4px); } 40%,80% { transform:translateX(4px); } }
+
+  /* header */
+  header { display:flex; align-items:center; gap:12px; padding:6px 0 18px; }
+  .round { width:48px; height:48px; border-radius:50%; display:grid; place-items:center; flex:none; }
+  .round { position:relative; }
+  .round.pwr { color:var(--danger); }
+  .round.mic { color:var(--accent); }
+  .mic.listening { box-shadow:var(--btn-in); }
+  .mic.listening::after { content:""; position:absolute; inset:-2px; border-radius:50%; border:2px solid var(--accent); animation:ring 1.2s ease-out infinite; pointer-events:none; }
+  @keyframes ring { from { transform:scale(1); opacity:.8; } to { transform:scale(1.55); opacity:0; } }
+  .conn { flex:1; height:48px; border-radius:99px; display:flex; align-items:center; justify-content:center; gap:9px; font-size:15px; color:var(--dim); min-width:0; }
+  .conn span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--dim); flex:none; }
+  .conn[data-state="ok"] { color:var(--text); }
+  .conn[data-state="ok"] .dot { background:var(--ok); box-shadow:0 0 8px var(--ok); }
+  .conn[data-state="warn"] .dot { background:var(--warn); box-shadow:0 0 8px var(--warn); }
+  .conn[data-state="bad"] .dot { background:var(--danger); box-shadow:0 0 8px var(--danger); }
+
+  .install { display:flex; align-items:center; gap:10px; border-radius:var(--r); padding:8px 8px 8px 18px; margin-bottom:18px; font-size:14px; background:var(--well); box-shadow:var(--well-sh); }
+  .install span { flex:1; }
+  .install .btn { flex:none; height:38px; padding:0 18px; border-radius:99px; }
+  .install .x { background:none; width:32px; height:32px; border-radius:50%; color:var(--dim); font-size:18px; }
+
+  .pane { animation:paneIn .28s var(--ease); }
+  @keyframes paneIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+  /* control views */
+  .view { animation:paneIn .24s var(--ease); }
+  .stage { position:relative; height:264px; }
+  .ring { position:absolute; left:50%; top:50%; width:230px; height:230px; margin:-115px 0 0 -115px; border-radius:50%; background:var(--btn-bg); box-shadow:var(--btn-sh); }
+  .ring .arrow { position:absolute; width:76px; height:64px; background:none; color:var(--dim); display:grid; place-items:center; border-radius:32px; transition:color .15s, background .15s; }
+  .ring .arrow:hover { color:var(--text); }
+  .ring .arrow:active, .ring .arrow.sent { color:var(--accent); animation:none; }
+  .ring .up { top:6px; left:77px; } .ring .down { bottom:6px; left:77px; }
+  .ring .left { left:4px; top:83px; width:64px; height:64px; } .ring .right { right:4px; top:83px; width:64px; height:64px; }
+  .ring .ok { position:absolute; inset:66px; border-radius:50%; font-size:19px; font-weight:600; letter-spacing:.02em; color:var(--text); }
+  .ring .ok::before { content:""; position:absolute; inset:-7px; border-radius:50%; box-shadow:var(--well-sh); pointer-events:none; }
+  .corner { position:absolute; width:52px; height:52px; border-radius:50%; font-size:11px; color:var(--dim); line-height:1.1; padding:0 2px; }
+  .corner.tl { left:0; top:20px; } .corner.tr { right:0; top:20px; } .corner.bl { left:0; bottom:20px; } .corner.br { right:0; bottom:20px; }
+
+  .switch { display:grid; grid-template-columns:repeat(3,1fr); position:relative; width:168px; height:44px; margin:6px auto 22px; padding:4px; border-radius:99px; background:var(--well); box-shadow:var(--well-sh); }
+  .switch button { background:none; position:relative; z-index:1; display:grid; place-items:center; color:var(--dim); border-radius:99px; font-size:14px; font-weight:600; transition:color .2s; }
+  .switch button svg { width:20px; height:20px; }
+  .switch button[aria-pressed="true"] { color:var(--text); }
+  .switch::before { content:""; position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px) / 3); border-radius:99px; background:var(--btn-bg); box-shadow:var(--btn-sh); transform:translateX(calc(var(--n,0) * 100%)); transition:transform .3s var(--ease); }
+  .switch .xdot, .tabbar .xdot { position:absolute; top:5px; right:9px; width:6px; height:6px; border-radius:50%; background:var(--warn); }
+
+  .cluster { display:grid; grid-template-columns:74px 1fr 1fr 74px; grid-template-rows:66px 66px; gap:12px; margin-bottom:22px; }
+  .cluster > button { border-radius:99px; display:grid; place-items:center; }
+  .rocker { grid-row:1 / 3; border-radius:99px; display:grid; grid-template-rows:1fr auto 1fr; justify-items:center; align-items:center; padding:6px 0; }
+  .rocker button { background:none; width:100%; height:100%; display:grid; place-items:center; border-radius:99px; color:var(--text); transition:color .15s, transform .1s var(--ease); }
+  .rocker button:active, .rocker button.sent { color:var(--accent); transform:scale(.9); animation:none; }
+  .rocker span { font-size:12px; color:var(--dim); }
+  .vol { grid-column:1; } .chn { grid-column:4; }
+  .c-home { grid-column:2; grid-row:1; } .c-pp { grid-column:3; grid-row:1; } .c-back { grid-column:2 / 4; grid-row:2; }
+
+  .quick { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .quick .logo { height:22px; width:auto; max-width:82%; color:var(--text); }
+  .quick button { display:flex; align-items:center; justify-content:center; height:50px; border-radius:99px; font-size:14px; font-weight:600; padding:0 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* touch view */
+  .touchpad { height:236px; border-radius:30px; background:var(--well); box-shadow:var(--well-sh); touch-action:none; display:grid; place-items:center; text-align:center; color:var(--dim); font-size:14px; line-height:1.6; padding:24px; user-select:none; -webkit-user-select:none; transition:outline-color .2s; outline:2px solid transparent; margin-bottom:14px; }
+  .touchpad.live { outline-color:var(--accent); }
+  .row { display:flex; gap:12px; align-items:center; }
+  .seg { display:grid; grid-template-columns:1fr 1fr; position:relative; flex:1; height:46px; padding:4px; border-radius:99px; background:var(--well); box-shadow:var(--well-sh); }
+  .seg button { background:none; position:relative; z-index:1; color:var(--dim); font-size:14px; border-radius:99px; transition:color .2s; }
+  .seg button[aria-pressed="true"] { color:var(--text); }
+  .seg::before { content:""; position:absolute; top:4px; bottom:4px; left:4px; width:calc(50% - 4px); border-radius:99px; background:var(--btn-bg); box-shadow:var(--btn-sh); transform:translateX(var(--seg,0%)); transition:transform .3s var(--ease); }
+  .select { height:46px; padding:0 26px; border-radius:99px; font-size:15px; font-weight:600; }
+  .aimbox { margin-top:14px; display:none; }
+  #v-touch[data-mode="ptr"] .aimbox { display:block; }
+  .aim { width:100%; height:58px; border-radius:99px; font-size:15px; touch-action:none; }
+  .aim.on { box-shadow:var(--btn-in); color:var(--accent); }
+  .sens { display:flex; align-items:center; gap:12px; color:var(--dim); font-size:14px; margin:14px 4px 0; }
+  .sens input { flex:1; accent-color:var(--accent); }
+  .hint { color:var(--dim); font-size:13px; line-height:1.5; margin:14px 4px 0; }
+
+  /* number view */
+  .numpad { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; padding:4px 6px; height:264px; align-content:center; }
+  .numpad button { height:52px; border-radius:99px; font-size:20px; font-weight:500; }
+  .numpad button.sm { font-size:14px; color:var(--dim); }
+
+  /* cards, fields, buttons */
+  .card { border-radius:24px; padding:18px; margin-bottom:18px; background:var(--btn-bg); box-shadow:var(--btn-sh); }
+  .card h3 { margin:0 0 4px; font-size:17px; font-weight:600; }
+  .note { color:var(--dim); font-size:14px; line-height:1.5; margin:0 0 14px; }
+  .field { width:100%; height:50px; border-radius:99px; border:0; background:var(--field); box-shadow:var(--well-sh); color:var(--text); padding:0 20px; font:inherit; font-size:16px; transition:outline-color .15s; outline:2px solid transparent; }
+  .field:focus { outline-color:var(--accent); outline-offset:0; }
+  .btnrow { display:flex; gap:12px; margin-top:14px; }
+  .btn { flex:1; height:48px; border-radius:99px; font-size:15px; white-space:nowrap; padding:0 14px; background:var(--btn-bg); box-shadow:var(--btn-sh); transition:box-shadow .18s, transform .12s var(--ease); }
+  .btn:active { box-shadow:var(--btn-in); transform:scale(.97); }
+  .btn.primary { color:var(--accent); font-weight:600; }
+  .btn.danger { color:var(--danger); }
+  .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .grid4 button { height:52px; border-radius:99px; font-size:13px; padding:0 4px; display:grid; place-items:center; }
+  .subhead { font-size:14px; color:var(--dim); margin:4px 4px 12px; }
+
+  /* apps */
+  .exp { display:flex; gap:10px; align-items:flex-start; border-radius:var(--r); padding:12px 16px; margin-bottom:16px; font-size:13px; line-height:1.45; color:var(--dim); background:var(--well); box-shadow:var(--well-sh); }
+  .exp b { color:var(--warn); font-weight:600; white-space:nowrap; }
+  .searchbox { position:relative; margin-bottom:16px; }
+  .searchbox svg { position:absolute; left:18px; top:14px; color:var(--dim); }
+  .search { padding-left:48px; }
+  .apps { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .app { position:relative; border-radius:22px; padding:16px 8px 12px; display:grid; justify-items:center; gap:10px; font-size:13px; line-height:1.25; text-align:center; word-break:break-word;
+         opacity:0; animation:tileIn .4s var(--ease) forwards; animation-delay:calc(var(--i) * 40ms); }
+  .app.sent, .app.fail { opacity:1; }
+  @keyframes tileIn { from { opacity:0; transform:translateY(8px) scale(.97); } to { opacity:1; transform:none; } }
+  .app i { font-style:normal; width:46px; height:46px; border-radius:50%; display:grid; place-items:center; font-size:20px; font-weight:700; background:var(--well); box-shadow:var(--well-sh); color:hsl(var(--h) 60% 58%); }
+  .app .x { position:absolute; top:4px; right:6px; font-size:18px; color:var(--dim); padding:2px 6px; border-radius:50%; }
+  .skel { height:110px; border-radius:22px; background:var(--well); box-shadow:var(--well-sh); animation:pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.55; } }
+  .empty { grid-column:1 / -1; color:var(--dim); text-align:center; padding:28px 12px; }
+  .addapp { margin-top:20px; border-radius:22px; padding:16px 18px; background:var(--btn-bg); box-shadow:var(--btn-sh); }
+  .addapp summary { cursor:pointer; color:var(--dim); font-size:15px; }
+  .addapp .note { margin-top:12px; }
+  .addapp .field + .field { margin-top:10px; }
+
+  /* settings pane */
+  .list { display:grid; gap:14px; }
+  .list .btn { height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 22px; text-align:left; }
+  .list .btn small { color:var(--dim); font-size:13px; }
+  .themes { display:grid; grid-template-columns:repeat(3,1fr); position:relative; height:50px; padding:4px; border-radius:99px; background:var(--well); box-shadow:var(--well-sh); }
+  .themes button { background:none; position:relative; z-index:1; border-radius:99px; color:var(--dim); font-size:14px; transition:color .2s; }
+  .themes button[aria-pressed="true"] { color:var(--text); }
+  .themes::before { content:""; position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px) / 3); border-radius:99px; background:var(--btn-bg); box-shadow:var(--btn-sh); transform:translateX(calc(var(--n,0) * 100%)); transition:transform .3s var(--ease); }
+
+  .mix { margin-bottom:24px; }
+  .mixtop { display:flex; align-items:center; gap:12px; }
+  .mixchip { flex:none; width:48px; height:48px; border-radius:50%; background:var(--accent); box-shadow:var(--well-sh); }
+  .mixtop .field { flex:1; min-width:0; text-transform:uppercase; }
+  .mixtop .btn { flex:none; height:44px; padding:0 18px; }
+  .mixtop .btn[aria-expanded="true"] { box-shadow:var(--btn-in); color:var(--accent); }
+  .mix .sens span { width:74px; }
+  .mix input[type=range] { appearance:none; height:12px; border-radius:99px; box-shadow:var(--well-sh); }
+  .mix input[type=range]::-webkit-slider-thumb { appearance:none; width:26px; height:26px; border-radius:50%; background:var(--picked); border:3px solid var(--bg); box-shadow:var(--btn-sh); }
+  .mix input[type=range]::-moz-range-thumb { width:20px; height:20px; border-radius:50%; background:var(--picked); border:3px solid var(--bg); }
+  #mixH { background:linear-gradient(90deg,hsl(0 75% 55%),hsl(45 85% 52%),hsl(120 55% 45%),hsl(180 70% 42%),hsl(220 80% 58%),hsl(280 65% 58%),hsl(340 75% 58%),hsl(360 75% 55%)); }
+  #mixS { background:linear-gradient(90deg,hsl(var(--mh) 25% var(--ml)),hsl(var(--mh) 100% var(--ml))); }
+  #mixL { background:linear-gradient(90deg,hsl(var(--mh) var(--ms) 25%),hsl(var(--mh) var(--ms) 50%),hsl(var(--mh) var(--ms) 75%)); }
+  .photo { margin-top:12px; border-radius:16px; overflow:hidden; aspect-ratio:16/9; background:var(--well); box-shadow:var(--well-sh); }
+  .photo img { width:100%; height:100%; object-fit:contain; display:block; }
+  .app i.logoi { width:100%; max-width:92px; height:40px; border-radius:14px; padding:0 8px; }
+  .app i .logo { max-width:100%; max-height:22px; width:auto; color:var(--text); }
+
+  .area { height:auto; min-height:120px; padding:14px 18px; border-radius:22px; resize:vertical; font:inherit; font-family:ui-monospace, Menlo, monospace; font-size:14px; margin-top:10px; line-height:1.5; }
+  code { font-family:ui-monospace, Menlo, monospace; font-size:12.5px; background:var(--well); padding:1px 6px; border-radius:6px; }
+  .scene { display:flex; gap:10px; align-items:center; margin-top:10px; }
+  .scene .btn { text-align:left; padding:0 20px; }
+  .scene .x { background:none; color:var(--dim); width:40px; height:40px; border-radius:50%; font-size:18px; flex:none; }
+  .sens output { min-width:2ch; text-align:right; color:var(--text); }
+  .diag { margin-top:14px; font-size:13px; line-height:1.6; color:var(--dim); white-space:pre-wrap; word-break:break-word; }
+
+  /* floating tab bar */
+  .tabbar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom)); width:min(396px, calc(100% - 24px)); height:var(--tabbar); padding:6px; border-radius:99px; display:grid; grid-template-columns:repeat(5,1fr); z-index:5;
+            background:var(--bg); box-shadow:var(--btn-sh); }
+  .tabbar .ind { position:absolute; top:6px; left:6px; width:calc((100% - 12px) / 5); height:calc(100% - 12px); border-radius:99px; background:var(--well); box-shadow:var(--well-sh); transform:translateX(calc(var(--i,0) * 100%)); transition:transform .34s var(--ease); pointer-events:none; }
+  .tabbar button { position:relative; z-index:1; background:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--dim); font-size:11px; border-radius:99px; transition:color .2s; }
+  .tabbar button[aria-selected="true"] { color:var(--accent); }
+  .tabbar button .xdot { top:10px; right:calc(50% - 20px); }
+  .tabbar button { font-size:10.5px; }
+
+  /* dialog */
+  dialog { background:var(--sheet); color:var(--text); border:0; box-shadow:var(--btn-sh), 0 30px 80px rgba(0,0,0,.45); border-radius:28px; padding:22px; width:min(400px, calc(100vw - 32px)); }
+  dialog[open] { animation:dlgIn .24s var(--ease); }
+  dialog::backdrop { background:rgba(4,6,10,.55); animation:fade .22s; }
+  @keyframes dlgIn { from { opacity:0; transform:translateY(12px) scale(.97); } to { opacity:1; transform:none; } }
+  @keyframes fade { from { opacity:0; } }
+  dialog h2 { margin:0 0 14px; font-size:19px; }
+  label { display:block; margin:14px 4px 8px; font-size:14px; color:var(--dim); }
+  #found { margin-top:12px; display:grid; gap:10px; font-size:14px; color:var(--dim); }
+  #found .tv { text-align:left; border-radius:18px; padding:12px 16px; line-height:1.4; color:var(--text); background:var(--btn-bg); box-shadow:var(--btn-sh); }
+  #found small { color:var(--dim); }
+
+  #toast { position:fixed; left:50%; bottom:calc(var(--tabbar) + env(safe-area-inset-bottom) + 28px); transform:translate(-50%, 12px); opacity:0; z-index:9; background:var(--sheet); color:var(--text);
+           box-shadow:var(--btn-sh), 0 10px 30px rgba(0,0,0,.35); padding:12px 20px; border-radius:99px; font-size:14px; max-width:calc(100vw - 32px); text-align:center; transition:opacity .22s, transform .22s var(--ease); pointer-events:none; }
+  #toast.show { opacity:1; transform:translate(-50%, 0); }
+  #toast.err { color:var(--danger); }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important; } .app { opacity:1; } }
+  @media (max-width:350px) { .stage { transform:scale(.92); margin:-10px 0; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6v1"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></symbol>
+    <symbol id="i-pp" viewBox="0 0 24 24"><path d="M4 6v12l9-6z"/><path d="M17 6v12M21 6v12"/></symbol>
+    <symbol id="i-dpad" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-touch" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></symbol>
+    <symbol id="i-remote" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="5"/><circle cx="12" cy="8" r="1.6"/><path d="M12 13v.01M12 17v.01"/></symbol>
+    <symbol id="i-apps" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></symbol>
+    <symbol id="i-frame" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.8"/><rect x="7" y="9" width="10" height="6" rx=".8"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+  </defs>
+</svg>
+<main>
+  <header>
+    <button class="round pwr nb" id="powerBtn" data-key="KEY_POWER" aria-label="Power (switches Art Mode)"><svg class="i"><use href="#i-power"/></svg></button>
+    <button class="conn nb" id="conn" data-state="warn" aria-label="TV connection settings"><span class="dot"></span><span id="connText">Checking…</span></button>
+    <button class="round mic nb" id="mic" aria-label="Voice control"><svg class="i"><use href="#i-mic"/></svg></button>
+    <button class="round nb" data-key="KEY_MUTE" aria-label="Mute"><svg class="i"><use href="#i-mute"/></svg></button>
+  </header>
+
+  <div class="install" id="install" hidden>
+    <span>Install Samsung TV Remote on this phone</span>
+    <button class="btn primary" id="installBtn">Install</button>
+    <button class="x" id="installX" aria-label="Dismiss">×</button>
+  </div>
+
+  <section id="tab-remote" class="pane" role="tabpanel" aria-labelledby="t-remote">
+    <div class="view" id="v-dpad">
+      <div class="stage">
+        <button class="corner nb tl" data-key="KEY_MENU">Menu</button>
+        <button class="corner nb tr" data-key="KEY_SOURCE">Source</button>
+        <button class="corner nb bl" data-key="KEY_EXIT">Exit</button>
+        <button class="corner nb br" data-key="KEY_CH_LIST">Ch list</button>
+        <div class="ring">
+          <button class="arrow up" data-key="KEY_UP" data-repeat aria-label="Up"><svg class="i"><use href="#i-up"/></svg></button>
+          <button class="arrow left" data-key="KEY_LEFT" data-repeat aria-label="Left"><svg class="i"><use href="#i-left"/></svg></button>
+          <button class="ok nb" data-key="KEY_ENTER" aria-label="OK">OK</button>
+          <button class="arrow right" data-key="KEY_RIGHT" data-repeat aria-label="Right"><svg class="i"><use href="#i-right"/></svg></button>
+          <button class="arrow down" data-key="KEY_DOWN" data-repeat aria-label="Down"><svg class="i"><use href="#i-down"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="v-touch" data-mode="keys" hidden>
+      <div class="touchpad" id="touchpad" aria-label="Touchpad"><span>Drag to move<br>Tap to select · two-finger tap to go back<br>Two fingers up or down to scroll</span></div>
+      <div class="row">
+        <div class="seg" id="padseg" role="group" aria-label="Pad mode">
+          <button id="modeKeys" aria-pressed="true">Arrow keys</button>
+          <button id="modePtr" aria-pressed="false">Pointer</button>
+        </div>
+        <button class="select nb" id="lclick">Select</button>
+      </div>
+      <div class="aimbox">
+        <div class="exp"><b>Experimental</b><span>The on-screen cursor only works on some TVs. Arrow keys work on any TV.</span></div>
+        <button class="aim nb" id="aim">Hold and tilt your phone to aim</button>
+        <label class="sens">Speed <input type="range" id="sens" min="1" max="8" step="0.5" value="3"></label>
+      </div>
+      <p class="hint" id="padNote">Arrow keys: dragging steps through the TV menu one item at a time, in any app.</p>
+    </div>
+
+    <div class="view" id="v-num" hidden>
+      <div class="numpad">
+        <button class="nb" data-key="KEY_1">1</button><button class="nb" data-key="KEY_2">2</button><button class="nb" data-key="KEY_3">3</button>
+        <button class="nb" data-key="KEY_4">4</button><button class="nb" data-key="KEY_5">5</button><button class="nb" data-key="KEY_6">6</button>
+        <button class="nb" data-key="KEY_7">7</button><button class="nb" data-key="KEY_8">8</button><button class="nb" data-key="KEY_9">9</button>
+        <button class="nb sm" data-key="KEY_HDMI">HDMI</button><button class="nb" data-key="KEY_0">0</button><button class="nb sm" data-key="KEY_EXIT">Exit</button>
+      </div>
+    </div>
+
+    <div class="switch" id="views" role="group" aria-label="Control style">
+      <button data-view="dpad" aria-pressed="true" aria-label="Arrow buttons" title="Arrow buttons"><svg class="i"><use href="#i-dpad"/></svg></button>
+      <button data-view="touch" aria-pressed="false" aria-label="Touchpad, experimental pointer" title="Touchpad"><svg class="i"><use href="#i-touch"/></svg><span class="xdot"></span></button>
+      <button data-view="num" aria-pressed="false" aria-label="Number pad" title="Number pad">123</button>
+    </div>
+
+    <div class="cluster">
+      <div class="rocker vol nb">
+        <button data-key="KEY_VOLUP" data-repeat aria-label="Volume up"><svg class="i"><use href="#i-plus"/></svg></button><span>Vol</span>
+        <button data-key="KEY_VOLDOWN" data-repeat aria-label="Volume down"><svg class="i"><use href="#i-minus"/></svg></button>
+      </div>
+      <button class="c-home nb" data-key="KEY_HOME" aria-label="Home"><svg class="i"><use href="#i-home"/></svg></button>
+      <button class="c-pp nb" data-key="KEY_PLAY" aria-label="Play or pause"><svg class="i"><use href="#i-pp"/></svg></button>
+      <button class="c-back nb" data-key="KEY_RETURN" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button>
+      <div class="rocker chn nb">
+        <button data-key="KEY_CHUP" data-repeat aria-label="Channel up"><svg class="i"><use href="#i-up"/></svg></button><span>Ch</span>
+        <button data-key="KEY_CHDOWN" data-repeat aria-label="Channel down"><svg class="i"><use href="#i-down"/></svg></button>
+      </div>
+    </div>
+
+    <div class="quick" id="quick" hidden></div>
+  </section>
+
+  <section id="tab-apps" class="pane" role="tabpanel" aria-labelledby="t-apps" hidden>
+    <div class="exp"><b>Experimental</b><span>Opening apps depends on your TV model, and some apps may not launch.</span></div>
+    <div class="searchbox"><svg class="i"><use href="#i-search"/></svg><input class="field search" id="appSearch" type="search" placeholder="Search apps" aria-label="Search apps"></div>
+    <p class="note" id="appNote"></p>
+    <div class="apps" id="apps"></div>
+    <details class="addapp">
+      <summary>App missing? Add it</summary>
+      <p class="note">Enter the app's name and its Samsung app ID. Search "Samsung TV app ID list" for your app's ID.</p>
+      <input class="field" id="newName" placeholder="Name, e.g. JioCinema" autocomplete="off">
+      <input class="field" id="newId" placeholder="App ID" autocomplete="off">
+      <div class="btnrow"><button class="btn primary" id="addApp">Add app</button></div>
+    </details>
+  </section>
+
+  <section id="tab-keypad" class="pane" role="tabpanel" aria-labelledby="t-keypad" hidden>
+    <div class="card">
+      <h3>Type on the TV</h3>
+      <p class="note">Open a search box on the TV first, then type here.</p>
+      <input class="field" id="typeText" placeholder="What do you want to type?" autocomplete="off" enterkeyhint="send">
+      <div class="btnrow"><button class="btn" id="sendText" style="flex:.7">Send</button><button class="btn primary" id="sendSearch">Send and search</button></div>
+    </div>
+    <div class="card">
+      <h3>Open a YouTube link</h3>
+      <p class="note">Paste a link, or share a video from the YouTube app to Samsung TV Remote.</p>
+      <input class="field" id="ytUrl" type="url" placeholder="https://youtu.be/…" autocomplete="off">
+      <div class="btnrow"><button class="btn primary" id="playYt">Play on TV</button></div>
+    </div>
+    <div class="subhead">Playback</div>
+    <div class="grid4" style="margin-bottom:22px">
+      <button class="nb" data-key="KEY_REWIND">Rewind</button>
+      <button class="nb" data-key="KEY_PAUSE">Pause</button>
+      <button class="nb" data-key="KEY_STOP">Stop</button>
+      <button class="nb" data-key="KEY_FF">Forward</button>
+    </div>
+    <div class="subhead">More buttons</div>
+    <div class="grid4">
+      <button class="nb" data-key="KEY_INFO">Info</button>
+      <button class="nb" data-key="KEY_GUIDE">Guide</button>
+      <button class="nb" data-key="KEY_TOOLS">Tools</button>
+      <button class="nb" data-key="KEY_HDMI">HDMI</button>
+    </div>
+  </section>
+
+  <section id="tab-frame" class="pane" role="tabpanel" aria-labelledby="t-frame" hidden>
+    <div class="exp"><b>Experimental</b><span>Art Mode and scenes depend on your TV. In Settings, "Check what my TV supports" shows what yours offers.</span></div>
+    <div class="card">
+      <h3>Art Mode</h3>
+      <p class="note" id="artNote">Checking…</p>
+      <div class="btnrow"><button class="btn" id="artOn">Art Mode on</button><button class="btn" id="artOff">Art Mode off</button></div>
+      <label class="sens">Brightness <input type="range" id="artBright" min="0" max="10" step="1" value="5"><output id="artBrightVal">5</output></label>
+    </div>
+    <div class="card">
+      <h3>Your photos</h3>
+      <p class="note">Send a photo to show on the Frame. Turn Art Mode on first.</p>
+      <input type="file" id="photoFile" accept="image/*" hidden>
+      <div class="photo" id="photoBox" hidden><img id="photoPrev" alt="Photo to send"></div>
+      <label class="sens">Fit <select class="field" id="photoFit"><option value="fill">Fill the screen, crop edges</option><option value="fit">Show the whole photo</option></select></label>
+      <div class="btnrow"><button class="btn" id="photoPick">Choose photo</button><button class="btn primary" id="photoSend" disabled>Send to Frame</button></div>
+    </div>
+    <div class="card">
+      <h3>Scenes</h3>
+      <p class="note">One tap runs a list of steps, for example opening an app after a pause.</p>
+      <div id="scenes"></div>
+    </div>
+    <details class="addapp">
+      <summary>Add a scene</summary>
+      <p class="note">One step per line. Steps: <code>key KEY_VOLUP x5</code>, <code>app Netflix</code>, <code>wait 2</code>, <code>text name</code>, <code>art on</code> or <code>art off</code>.</p>
+      <input class="field" id="sceneName" placeholder="Scene name, e.g. Movie night" autocomplete="off">
+      <textarea class="field area" id="sceneScript" placeholder="art off&#10;wait 2&#10;app Netflix" spellcheck="false"></textarea>
+      <div class="btnrow"><button class="btn primary" id="saveScene">Save scene</button></div>
+    </details>
+  </section>
+
+  <section id="tab-settings" class="pane" role="tabpanel" aria-labelledby="t-settings" hidden>
+    <div class="subhead">Appearance</div>
+    <div class="themes" id="themes" role="group" aria-label="Theme" style="margin-bottom:24px">
+      <button data-theme="auto" aria-pressed="true">Auto</button>
+      <button data-theme="light" aria-pressed="false">Day</button>
+      <button data-theme="dark" aria-pressed="false">Night</button>
+    </div>
+    <div class="subhead">Colour</div>
+    <div class="card mix" id="mixer">
+      <div class="mixtop">
+        <span class="mixchip" aria-hidden="true"></span>
+        <input class="field" id="mixHex" maxlength="7" spellcheck="false" autocapitalize="off" aria-label="Colour as hex code" placeholder="#3f7fee">
+        <button class="btn" id="mixToggle" aria-expanded="false" aria-controls="mixSliders">Pick</button>
+      </div>
+      <div id="mixSliders" hidden>
+      <label class="sens"><span>Hue</span><input type="range" id="mixH" min="0" max="360"></label>
+      <label class="sens"><span>Strength</span><input type="range" id="mixS" min="25" max="100"></label>
+      <label class="sens"><span>Lightness</span><input type="range" id="mixL" min="25" max="75"></label>
+      <div class="btnrow"><button class="btn" id="mixReset">Reset colour</button></div>
+      </div>
+    </div>
+    <div class="subhead">TV</div>
+    <div class="list">
+      <button class="btn" id="openTv">TV address <small>Find or change</small></button>
+      <button class="btn" onclick="location.href='/qr'">Scan to open on another phone <small>QR codes</small></button>
+      <button class="btn" id="diagBtn">Check what my TV supports</button>
+      <button class="btn danger" id="off">Turn the TV fully off</button>
+    </div>
+    <p class="diag" id="diag" role="status"></p>
+    <p class="hint" style="margin-top:20px">The power button at the top switches the Frame between Art Mode and the picture. Turn it fully off here.</p>
+  </section>
+</main>
+
+<nav class="tabbar" role="tablist" aria-label="Sections" id="tabbar" style="--i:0">
+  <span class="ind" aria-hidden="true"></span>
+  <button role="tab" id="t-remote" aria-selected="true" aria-controls="tab-remote" data-tab="remote"><svg class="i"><use href="#i-remote"/></svg>Remote</button>
+  <button role="tab" id="t-apps" aria-selected="false" aria-controls="tab-apps" data-tab="apps" tabindex="-1" aria-label="Apps, experimental"><svg class="i"><use href="#i-apps"/></svg>Apps<span class="xdot"></span></button>
+  <button role="tab" id="t-keypad" aria-selected="false" aria-controls="tab-keypad" data-tab="keypad" tabindex="-1"><svg class="i"><use href="#i-type"/></svg>Type</button>
+  <button role="tab" id="t-frame" aria-selected="false" aria-controls="tab-frame" data-tab="frame" tabindex="-1" aria-label="Frame, experimental"><svg class="i"><use href="#i-frame"/></svg>Frame<span class="xdot"></span></button>
+  <button role="tab" id="t-settings" aria-selected="false" aria-controls="tab-settings" data-tab="settings" tabindex="-1"><svg class="i"><use href="#i-gear"/></svg>Settings</button>
+</nav>
+
+<dialog id="settings">
+  <h2>Your TV</h2>
+  <button class="btn" id="scan" style="width:100%">Find my TV</button>
+  <div id="found" aria-live="polite"></div>
+  <label for="ip">IP address</label>
+  <input class="field" id="ip" inputmode="decimal" placeholder="192.168.1.50" autocomplete="off">
+  <label for="mac">MAC address (optional, only for Wake)</label>
+  <input class="field" id="mac" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off">
+  <label for="launchMethod">How apps are opened</label>
+  <select class="field" id="launchMethod"><option value="auto">Automatic</option><option value="remote">Remote connection (deep link)</option><option value="native">Remote connection (native)</option><option value="rest">Direct request (older TVs)</option></select>
+  <div class="btnrow">
+    <button class="btn" id="wake">Wake TV</button>
+    <button class="btn" id="close">Close</button>
+    <button class="btn primary" id="save">Save</button>
+  </div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const toastEl = $('#toast'); let toastTimer;
+function toast(t, err) {
+  toastEl.textContent = t; toastEl.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (toastEl.className = ''), err ? 4500 : 1600);
+}
+async function api(path, data) {
+  const res = await fetch(path, { method: data ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(out.error || 'Request failed');
+  return out;
+}
+
+/* connection state */
+let cfg = { ip: '', paired: false };
+function setConn(state, text) { $('#conn').dataset.state = state; $('#connText').textContent = text; }
+async function refresh() {
+  cfg = await api('/api/config');
+  if (!cfg.ip) setConn('bad', 'Set up your TV');
+  else if (!cfg.paired) setConn('warn', cfg.ip + ' · not paired');
+  else setConn('ok', cfg.ip);
+  return cfg;
+}
+
+/* keys */
+function flash(el, cls) {
+  if (!el) return;
+  el.classList.remove('sent', 'fail'); void el.offsetWidth; el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), 500);
+}
+let inflight = false;
+async function press(key, el) {
+  if (inflight) return;
+  inflight = true;
+  navigator.vibrate?.(8);
+  try {
+    await api('/api/key', { key });
+    flash(el, 'sent');
+    if (!cfg.paired) refresh();
+  } catch (e) {
+    flash(el, 'fail');
+    toast(e.message, true);
+    if (!cfg.ip) $('#settings').showModal();
+  } finally { inflight = false; }
+}
+let holdT, holdI;
+function stopHold(el) { clearTimeout(holdT); clearInterval(holdI); el?.classList.remove('on'); }
+document.querySelectorAll('[data-key]').forEach((b) => {
+  const repeat = b.hasAttribute('data-repeat');
+  b.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    press(b.dataset.key, b);
+    if (repeat) { holdT = setTimeout(() => (holdI = setInterval(() => press(b.dataset.key, b), 160)), 420); }
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => stopHold()));
+  b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) press(b.dataset.key, b); } });
+});
+$('#off').onclick = async () => {
+  if (!confirm('Turn the TV fully off? (Power alone switches to Art Mode.)')) return;
+  toast('Turning off…');
+  try { await api('/api/off', {}); toast('TV is turning off'); } catch (e) { toast(e.message, true); }
+};
+
+/* desktop keyboard */
+const keymap = { ArrowUp:'KEY_UP', ArrowDown:'KEY_DOWN', ArrowLeft:'KEY_LEFT', ArrowRight:'KEY_RIGHT', Enter:'KEY_ENTER', Escape:'KEY_RETURN', Backspace:'KEY_RETURN', '+':'KEY_VOLUP', '=':'KEY_VOLUP', '-':'KEY_VOLDOWN', m:'KEY_MUTE', h:'KEY_HOME' };
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input, dialog, button') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = keymap[e.key];
+  if (k) { e.preventDefault(); press(k); }
+});
+
+/* tabs */
+const tabs = [...document.querySelectorAll('#tabbar [data-tab]')];
+function showTab(name) {
+  tabs.forEach((x, i) => {
+    const on = x.dataset.tab === name;
+    x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
+    if (on) $('#tabbar').style.setProperty('--i', i);
+  });
+  ['remote', 'apps', 'keypad', 'frame', 'settings'].forEach((n) => ($('#tab-' + n).hidden = n !== name));
+  window.scrollTo({ top: 0 });
+  if (name === 'apps' && !appsLoaded) loadApps();
+  if (name === 'frame') { loadArt(); loadScenes(); }
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => showTab(t.dataset.tab));
+  t.addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); showTab(n.dataset.tab);
+  });
+});
+
+/* control views */
+const viewNames = ['dpad', 'touch', 'num'];
+function showView(name) {
+  document.querySelectorAll('#views [data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === name));
+  $('#views').style.setProperty('--n', viewNames.indexOf(name));
+  viewNames.forEach((n) => ($('#v-' + n).hidden = n !== name));
+  try { localStorage.setItem('view', name); } catch {}
+}
+document.querySelectorAll('#views [data-view]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
+let savedView = 'dpad'; try { savedView = localStorage.getItem('view') || 'dpad'; } catch {}
+showView(viewNames.includes(savedView) ? savedView : 'dpad');
+
+/* theme and colour */
+const DEFAULT_HEX = '#3f7fee';
+const OLD_COLORS = { blue: '#2f73e8', red: '#d93a4a', pink: '#d63384', orange: '#d9730d' };
+function hexToHsl(hex) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
+  let h = 0;
+  if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: Math.round(((h * 60) + 360) % 360), s: Math.round(d ? (d / (1 - Math.abs(2 * l - 1))) * 100 : 0), l: Math.round(l * 100) };
+}
+function hslToHex({ h, s, l }) {
+  s /= 100; l /= 100;
+  const f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+  return '#' + [f(0), f(8), f(4)].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+/* the chosen colour stays readable: lighter at night, deeper by day, darkest in the browser bar at night */
+const shade = (m, l) => hslToHex({ h: m.h, s: m.s, l });
+function paletteFor(m) {
+  return { ad: shade(m, Math.max(m.l, 62)), al: shade(m, Math.min(m.l, 50)), td: shade(m, Math.min(m.l, 34)), tl: shade(m, Math.max(m.l, 62)) };
+}
+let themeMode = 'auto', mix = hexToHsl(DEFAULT_HEX);
+try {
+  themeMode = localStorage.getItem('theme') || 'auto';
+  const saved = localStorage.getItem('mix') || OLD_COLORS[localStorage.getItem('color')];
+  if (/^#[0-9a-f]{6}$/i.test(saved || '')) mix = hexToHsl(saved);
+} catch {}
+function applyLook() {
+  const root = document.documentElement, P = paletteFor(mix);
+  if (themeMode === 'light' || themeMode === 'dark') root.dataset.theme = themeMode; else delete root.dataset.theme;
+  const light = themeMode === 'light' || (themeMode === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
+  root.style.setProperty('--accent', light ? P.al : P.ad);
+  root.style.setProperty('--tint', light ? P.tl : P.td);
+  document.querySelectorAll('meta.tc').forEach((m) => {
+    if (themeMode === 'auto') { m.content = m.dataset.l ? P.tl : P.td; m.media = m.dataset.l ? '(prefers-color-scheme: light)' : '(prefers-color-scheme: dark)'; }
+    else { m.content = light ? P.tl : P.td; m.removeAttribute('media'); }
+  });
+  document.querySelectorAll('#themes [data-theme]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.theme === themeMode));
+  $('#themes').style.setProperty('--n', ['auto', 'light', 'dark'].indexOf(themeMode));
+}
+function syncMixer(from) {
+  const hex = hslToHex(mix);
+  if (from !== 'hex') $('#mixHex').value = hex;
+  if (from !== 'sliders') { $('#mixH').value = mix.h; $('#mixS').value = mix.s; $('#mixL').value = mix.l; }
+  const box = $('#mixer').style;
+  box.setProperty('--picked', hex); box.setProperty('--mh', mix.h); box.setProperty('--ms', mix.s + '%'); box.setProperty('--ml', mix.l + '%');
+  $('.mixchip').style.background = hex;
+  try { localStorage.setItem('mix', hex); } catch {}
+  applyLook();
+}
+document.querySelectorAll('#themes [data-theme]').forEach((b) => b.addEventListener('click', () => { themeMode = b.dataset.theme; try { themeMode === 'auto' ? localStorage.removeItem('theme') : localStorage.setItem('theme', themeMode); } catch {} applyLook(); }));
+['mixH', 'mixS', 'mixL'].forEach((id) => $('#' + id).addEventListener('input', () => { mix = { h: +$('#mixH').value, s: +$('#mixS').value, l: +$('#mixL').value }; syncMixer('sliders'); }));
+$('#mixToggle').onclick = () => { const open = $('#mixSliders').hidden; $('#mixSliders').hidden = !open; $('#mixToggle').setAttribute('aria-expanded', open); };
+$('#mixHex').addEventListener('input', (e) => { let v = e.target.value.trim(); if (v && v[0] !== '#') v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) { mix = hexToHsl(v); syncMixer('hex'); } });
+$('#mixReset').onclick = () => { mix = hexToHsl(DEFAULT_HEX); syncMixer(); };
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', applyLook);
+syncMixer();
+
+/* voice control */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const WORDS = { zero:0, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10 };
+const norm = (t) => String(t).toLowerCase().replace(/[^a-z0-9+ ]/g, ' ').replace(/\s+/g, ' ').trim();
+function countIn(t) { const m = t.match(/\b(\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten)\b/); if (!m) return 1; const n = isNaN(m[1]) ? WORDS[m[1]] : +m[1]; return Math.max(1, Math.min(n, 15)); }
+const VOICE_KEYS = [
+  [/\b(volume up|louder|turn it up|increase volume)\b/, 'KEY_VOLUP', true], [/\b(volume down|quieter|turn it down|decrease volume|lower the volume)\b/, 'KEY_VOLDOWN', true],
+  [/\b(unmute|mute)\b/, 'KEY_MUTE'], [/\b(channel up|next channel)\b/, 'KEY_CHUP', true], [/\b(channel down|previous channel)\b/, 'KEY_CHDOWN', true],
+  [/\b(go home|home screen|home)\b/, 'KEY_HOME'], [/\b(go back|back|return)\b/, 'KEY_RETURN'], [/\b(exit|close)\b/, 'KEY_EXIT'],
+  [/\b(ok|okay|select|enter|confirm)\b/, 'KEY_ENTER'], [/\b(up)\b/, 'KEY_UP', true], [/\b(down)\b/, 'KEY_DOWN', true], [/\b(left)\b/, 'KEY_LEFT', true], [/\b(right)\b/, 'KEY_RIGHT', true],
+  [/\b(pause)\b/, 'KEY_PAUSE'], [/\b(play|resume)\b/, 'KEY_PLAY'], [/\b(stop)\b/, 'KEY_STOP'], [/\b(rewind)\b/, 'KEY_REWIND'], [/\b(fast forward|forward)\b/, 'KEY_FF'],
+  [/\b(menu)\b/, 'KEY_MENU'], [/\b(source|input)\b/, 'KEY_SOURCE'], [/\b(guide)\b/, 'KEY_GUIDE'], [/\b(info|information)\b/, 'KEY_INFO'], [/\bhdmi\b/, 'KEY_HDMI'],
+];
+function appFor(target) {
+  const all = [...appList]; QUICK.forEach(([, , name, id]) => { if (!all.some((a) => norm(a.name) === norm(name))) all.push({ name, appId: id }); });
+  const t = norm(target).replace(/\bapp\b/, '').replace(/\byou tube\b/, 'youtube').replace(/\bprime\b$/, 'prime video').trim(); if (!t) return null;
+  return all.filter((a) => { const n = norm(a.name); return n === t || n.includes(t) || t.includes(n); }).sort((a, b) => b.name.length - a.name.length)[0] || null;
+}
+async function runVoice(raw) {
+  const t = norm(raw);
+  let m = t.match(/^(?:please )?(?:open|launch|start|go to|play on|watch on|show me)\s+(.+)$/);
+  if (m) { const a = appFor(m[1]); if (a) { toast('Opening ' + a.name + '…'); await launchApp(a, $('#mic')); return; } toast('No app called "' + m[1] + '". Add it in Apps.', true); return; }
+  m = t.match(/^(?:search(?: for)?|find|type)\s+(.+)$/);
+  if (m) { try { await api('/api/text', { text: m[1], enter: true }); toast('Searching for ' + m[1]); } catch (e) { toast(e.message, true); } return; }
+  m = t.match(/\bart mode\s+(on|off)\b/);
+  if (m) { await setArt(m[1]); return; }
+  m = t.match(/\bchannel\s+(\d{1,4})\b/);
+  if (m) { for (const d of m[1]) { await api('/api/key', { key: 'KEY_' + d }); await sleep(250); } await api('/api/key', { key: 'KEY_ENTER' }); toast('Channel ' + m[1]); return; }
+  for (const [re, key, repeat] of VOICE_KEYS) {
+    if (!re.test(t)) continue;
+    const n = repeat ? countIn(t) : 1;
+    try { for (let i = 0; i < n; i++) { await api('/api/key', { key }); if (i < n - 1) await sleep(180); } flash($('#mic'), 'sent'); toast('"' + raw + '"'); } catch (e) { toast(e.message, true); }
+    return;
+  }
+  toast('Heard "' + raw + '". Try "open Netflix" or "volume up 5".', true);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+$('#mic').onclick = () => {
+  if (rec) { rec.stop(); return; }
+  if (!SR) { toast('Voice needs Chrome on Android, opened over https.', true); return; }
+  rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
+  rec.onstart = () => { $('#mic').classList.add('listening'); navigator.vibrate?.(10); toast('Listening… try "open Netflix"'); };
+  rec.onresult = (e) => runVoice(e.results[0][0].transcript);
+  rec.onerror = (e) => toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Microphone is blocked. Allow it in the site settings.' : e.error === 'no-speech' ? 'Did not hear anything. Tap the mic and try again.' : 'Voice error: ' + e.error, true);
+  rec.onend = () => { $('#mic').classList.remove('listening'); rec = null; };
+  try { rec.start(); } catch { rec = null; }
+};
+
+/* frame tab: Art Mode, scenes, TV check */
+async function loadArt() {
+  $('#artNote').textContent = 'Checking…';
+  try {
+    const a = await api('/api/art');
+    $('#artNote').textContent = a.mode === 'on' ? 'Art Mode is on.' : a.mode === 'off' ? 'Art Mode is off.' : 'Art Mode is off. The TV only reports its status while Art Mode is showing.';
+    if (a.brightness != null && !isNaN(a.brightness)) { $('#artBright').value = Math.min(10, Math.max(0, +a.brightness)); $('#artBrightVal').textContent = $('#artBright').value; }
+  } catch (e) { $('#artNote').textContent = e.message; }
+}
+async function setArt(mode) {
+  try { const r = await api('/api/art', { mode }); toast(r.via === 'already' ? 'Art Mode is already ' + mode : 'Art Mode ' + mode); setTimeout(loadArt, 1500); } catch (e) { toast(e.message, true); }
+}
+$('#artOn').onclick = () => setArt('on'); $('#artOff').onclick = () => setArt('off');
+let artTimer;
+$('#artBright').oninput = () => {
+  $('#artBrightVal').textContent = $('#artBright').value; clearTimeout(artTimer);
+  artTimer = setTimeout(async () => { try { await api('/api/art/brightness', { value: +$('#artBright').value }); } catch (e) { toast(e.message, true); } }, 400);
+};
+let photoFile = null;
+$('#photoPick').onclick = () => $('#photoFile').click();
+$('#photoFile').onchange = (e) => {
+  photoFile = e.target.files[0] || null;
+  $('#photoSend').disabled = !photoFile;
+  if (photoFile) { $('#photoPrev').src = URL.createObjectURL(photoFile); $('#photoBox').hidden = false; }
+};
+async function photoBlob() {
+  const img = await createImageBitmap(photoFile), W = 3840, H = 2160;
+  const cv = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = cv.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const k = ($('#photoFit').value === 'fill' ? Math.max : Math.min)(W / img.width, H / img.height);
+  g.drawImage(img, (W - img.width * k) / 2, (H - img.height * k) / 2, img.width * k, img.height * k);
+  return new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));
+}
+$('#photoSend').onclick = async () => {
+  const btn = $('#photoSend'); btn.disabled = true; toast('Sending photo…');
+  try {
+    const res = await fetch('/api/art/upload?type=jpg', { method: 'POST', body: await photoBlob() });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || 'The photo did not send');
+    toast('Photo is on the Frame');
+  } catch (e) { toast(e.message, true); }
+  btn.disabled = !photoFile;
+};
+async function loadScenes() {
+  const box = $('#scenes'); box.textContent = '';
+  try {
+    const { scenes } = await api('/api/scenes');
+    if (!scenes.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'No scenes yet. Add one below.'; box.append(p); return; }
+    scenes.forEach((sc) => {
+      const row = document.createElement('div'); row.className = 'scene';
+      const run = document.createElement('button'); run.className = 'btn'; run.textContent = sc.name;
+      run.onclick = async () => { toast('Running ' + sc.name + '…'); try { await api('/api/scene', { name: sc.name }); flash(run, 'sent'); toast(sc.name + ' done'); } catch (e) { flash(run, 'fail'); toast(e.message, true); } };
+      const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove ' + sc.name);
+      x.onclick = async () => { if (!confirm('Remove "' + sc.name + '"?')) return; await api('/api/scenes', { remove: sc.name }); loadScenes(); };
+      const edit = document.createElement('button'); edit.className = 'x'; edit.textContent = '✎'; edit.setAttribute('aria-label', 'Edit ' + sc.name);
+      edit.onclick = () => { $('#sceneName').value = sc.name; $('#sceneScript').value = sc.script; document.querySelector('#tab-frame details').open = true; $('#sceneName').focus(); };
+      row.append(run, edit, x); box.append(row);
+    });
+  } catch (e) { box.textContent = e.message; }
+}
+$('#saveScene').onclick = async () => {
+  try { await api('/api/scenes', { name: $('#sceneName').value, script: $('#sceneScript').value }); toast('Scene saved'); $('#sceneName').value = ''; $('#sceneScript').value = ''; loadScenes(); } catch (e) { toast(e.message, true); }
+};
+$('#diagBtn').onclick = async () => {
+  const box = $('#diag'); box.textContent = 'Checking your TV…';
+  try {
+    const d = await api('/api/diag'), yn = (v) => (v ? 'yes' : 'no');
+    const art = (v) => (v == null || (v && v.noAnswer) ? 'no answer' : typeof v === 'string' ? v : JSON.stringify(v));
+    box.textContent = [
+      d.reachable ? `Model ${d.model} (${d.year}), ${d.network || '?'} network, power ${d.power}` : 'The TV did not answer. Turn it on and check the address.',
+      `Remote control port: ${yn(d.ports.remote8001)}. Secure remote port: ${yn(d.ports.remoteSecure8002)}`,
+      `IP Control port (1515 or 1516): ${yn(d.ports.ipControl1515 || d.ports.ipControl1516)}`,
+      `Developer port (26101): ${yn(d.ports.developer26101)}`,
+      `Art Mode API: ${art(d.artApi)}`, `Art Mode status: ${art(d.artMode)}`, `Art brightness: ${art(d.artBrightness)}`,
+    ].join('\n');
+  } catch (e) { box.textContent = e.message; }
+};
+
+/* apps */
+async function launchApp(a, el) {
+  navigator.vibrate?.(8); toast('Opening ' + a.name + '…');
+  try { await api('/api/launch', { appId: a.appId }); flash(el, 'sent'); } catch (e) { flash(el, 'fail'); toast(e.message, true); }
+}
+const QUICK = [['youtube', /youtube$/i, 'YouTube', '111299001912'], ['netflix', /netflix/i, 'Netflix', '11101200001'], ['primevideo', /prime/i, 'Prime Video', '3201910019365']];
+/* Logos are the SVG files in icons/apps. A file named after an app (disneyplus.svg) is picked up automatically. */
+let extraLogos = [];
+fetch('/api/icons').then((r) => r.json()).then((d) => { extraLogos = d.icons || []; if (appsLoaded) renderApps(); }).catch(() => {});
+const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]/g, '');
+const logoFile = (name) => QUICK.find(([, re]) => re.test(name))?.[0] || extraLogos.find((f) => f === slug(name));
+const logoCache = {};
+function loadLogo(file) {
+  logoCache[file] ||= fetch('/icons/apps/' + file + '.svg').then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => {
+    const svg = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement;
+    if (svg.nodeName !== 'svg') throw 0;
+    svg.removeAttribute('width'); svg.removeAttribute('height'); svg.setAttribute('class', 'logo'); svg.setAttribute('aria-hidden', 'true');
+    svg.querySelectorAll('[fill="#222222"],[fill="#464646"]').forEach((n) => n.setAttribute('fill', 'currentColor'));
+    return svg;
+  });
+  return logoCache[file].then((svg) => document.importNode(svg, true));
+}
+function renderQuick() {
+  const box = $('#quick'); box.textContent = '';
+  QUICK.forEach(([file, re, name, fallbackId]) => {
+    const a = appList.find((x) => re.test(x.name)) || { name, appId: fallbackId };
+    const b = document.createElement('button'); b.className = 'nb'; b.setAttribute('aria-label', a.name); b.onclick = () => launchApp(a, b);
+    const label = document.createElement('span'); label.textContent = name; b.append(label);
+    loadLogo(file).then((svg) => { label.remove(); b.append(svg); }).catch(() => {});
+    box.appendChild(b);
+  });
+  box.hidden = false;
+}
+let appsLoaded = false, appList = [], customIds = new Set();
+async function loadApps() {
+  $('#apps').innerHTML = '<div class="skel"></div>'.repeat(6); $('#appNote').textContent = '';
+  try {
+    const { apps, source, custom } = await api('/api/apps');
+    appList = apps; appsLoaded = true;
+    $('#appNote').textContent = source === 'tv' ? '' : source === 'probed'
+      ? 'Your TV does not share a full app list, so these are the known apps it confirmed are installed. Add any missing app below.'
+      : 'Your TV did not confirm which apps are installed, so these are common apps. If one does nothing, it may not be installed. Add any missing app below.';
+    customIds = new Set(custom || []);
+    renderApps();
+  } catch (e) { $('#apps').innerHTML = '<p class="empty">' + e.message + '</p>'; }
+}
+function renderApps() {
+  const q = $('#appSearch').value.trim().toLowerCase();
+  const list = appList.filter((a) => a.name.toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name));
+  const box = $('#apps'); box.textContent = '';
+  renderQuick();
+  if (!list.length) { box.innerHTML = '<p class="empty">No apps match. Try another name, or add the app below.</p>'; return; }
+  list.forEach((a, n) => {
+    const b = document.createElement('button'); b.className = 'app'; b.style.setProperty('--i', Math.min(n, 12));
+    b.style.setProperty('--h', [...a.name].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 360, 7));
+    const i = document.createElement('i'); i.textContent = a.name.trim()[0]?.toUpperCase() || '?';
+    const file = logoFile(a.name);
+    if (file) loadLogo(file).then((svg) => { i.textContent = ''; i.className = 'logoi'; i.append(svg); }).catch(() => {});
+    const s = document.createElement('span'); s.textContent = a.name;
+    b.append(i, s);
+    b.className = 'app nb'; b.onclick = () => launchApp(a, b);
+    if (customIds.has(a.appId)) {
+      const x = document.createElement('span'); x.className = 'x'; x.textContent = '×'; x.setAttribute('role', 'button'); x.setAttribute('aria-label', 'Remove ' + a.name);
+      x.onclick = async (e) => { e.stopPropagation(); await api('/api/apps/custom', { remove: a.appId }); loadApps(); };
+      b.appendChild(x);
+    }
+    box.appendChild(b);
+  });
+}
+$('#addApp').onclick = async () => {
+  try {
+    await api('/api/apps/custom', { appId: $('#newId').value.trim(), name: $('#newName').value });
+    $('#newId').value = ''; $('#newName').value = ''; toast('App added'); loadApps();
+  } catch (e) { toast(e.message, true); }
+};
+$('#appSearch').addEventListener('input', renderApps);
+
+/* settings */
+const dlg = $('#settings');
+const openSettings = () => { $('#ip').value = cfg.ip; $('#mac').value = cfg.mac || ''; $('#launchMethod').value = cfg.launchMethod || 'auto'; dlg.showModal(); };
+$('#conn').onclick = openSettings; $('#openTv').onclick = openSettings;
+$('#close').onclick = () => dlg.close();
+$('#save').onclick = async () => {
+  try { await api('/api/config', { ip: $('#ip').value.trim(), mac: $('#mac').value.trim(), launchMethod: $('#launchMethod').value }); dlg.close(); await refresh(); appsLoaded = false; if (cfg.ip) loadApps();
+        toast(cfg.paired ? 'Saved' : 'Saved. Press any button, then accept the prompt on the TV.'); } catch (e) { toast(e.message, true); }
+};
+$('#wake').onclick = async () => { try { await api('/api/wake', {}); toast('Wake signal sent'); } catch (e) { toast(e.message, true); } };
+$('#scan').onclick = async () => {
+  const box = $('#found'); box.textContent = 'Scanning your network…';
+  try {
+    const { tvs } = await api('/api/scan');
+    box.textContent = tvs.length ? '' : 'No Samsung TV found. Turn the TV on (Art Mode is fine) and check it is on the same Wi-Fi.';
+    tvs.forEach((t) => {
+      const b = document.createElement('button'); b.className = 'tv';
+      const n = document.createElement('div'); n.textContent = t.ip + (t.frame ? ' · Frame' : '');
+      const s = document.createElement('small'); s.textContent = [t.name, t.model, t.power].filter(Boolean).join(' · ');
+      b.append(n, s);
+      b.onclick = () => { $('#ip').value = t.ip; box.textContent = 'Selected ' + t.ip + '. Press Save.'; };
+      box.appendChild(b);
+    });
+  } catch (e) { box.textContent = e.message; }
+};
+
+/* pointer */
+let mws = null;
+function mouseSocket() {
+  if (mws && mws.readyState <= 1) return mws;
+  mws = new WebSocket((location.protocol === 'https:' ? 'wss' : 'ws') + '://' + location.host + '/mouse');
+  mws.onmessage = (e) => { try { const m = JSON.parse(e.data); if (m.error) toast(m.error, true); else if (m.tv === 'ms.error') toast('TV rejected the pointer command', true); } catch {} };
+  return mws;
+}
+function sendM(o) {
+  const s = mouseSocket();
+  if (s.readyState === 1) s.send(JSON.stringify(o));
+  else if (s.readyState === 0) s.addEventListener('open', () => s.send(JSON.stringify(o)), { once: true });
+}
+const sens = () => parseFloat($('#sens').value);
+const pad = $('#touchpad');
+let padMode = 'keys';
+try { padMode = localStorage.getItem('padMode') || 'keys'; } catch {}
+function setMode(m) {
+  padMode = m; try { localStorage.setItem('padMode', m); } catch {}
+  $('#modeKeys').setAttribute('aria-pressed', m === 'keys'); $('#modePtr').setAttribute('aria-pressed', m === 'ptr');
+  $('#padseg').style.setProperty('--seg', m === 'keys' ? '0%' : '100%'); $('#v-touch').dataset.mode = m;
+}
+$('#modeKeys').onclick = () => setMode('keys'); $('#modePtr').onclick = () => setMode('ptr'); setMode(padMode);
+const keyAcc = { x: 0, y: 0 }, STEP = 40;
+function movePad(dx, dy) {
+  if (padMode === 'ptr') { pend.x += dx; pend.y += dy; if (!raf) raf = requestAnimationFrame(flush); return; }
+  keyAcc.x += dx; keyAcc.y += dy;
+  while (Math.abs(keyAcc.x) >= STEP) { sendM({ t: 'k', key: keyAcc.x > 0 ? 'KEY_RIGHT' : 'KEY_LEFT' }); keyAcc.x -= Math.sign(keyAcc.x) * STEP; }
+  while (Math.abs(keyAcc.y) >= STEP) { sendM({ t: 'k', key: keyAcc.y > 0 ? 'KEY_DOWN' : 'KEY_UP' }); keyAcc.y -= Math.sign(keyAcc.y) * STEP; }
+}
+let last = null, startT = 0, travel = 0, maxFingers = 0, pend = { x: 0, y: 0 }, scrollAcc = 0, raf = 0;
+const centre = (t) => { const a = [...t]; return { x: a.reduce((n, p) => n + p.clientX, 0) / a.length, y: a.reduce((n, p) => n + p.clientY, 0) / a.length }; };
+function flush() { raf = 0; if (pend.x || pend.y) { sendM({ t: 'm', dx: pend.x, dy: pend.y }); pend = { x: 0, y: 0 }; } }
+pad.addEventListener('touchstart', (e) => {
+  e.preventDefault(); pad.classList.add('live'); mouseSocket();
+  if (e.touches.length === e.targetTouches.length && maxFingers === 0) { startT = performance.now(); travel = 0; scrollAcc = 0; }
+  maxFingers = Math.max(maxFingers, e.touches.length); last = centre(e.touches);
+}, { passive: false });
+pad.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  const c = centre(e.touches), dx = c.x - last.x, dy = c.y - last.y; last = c; travel += Math.abs(dx) + Math.abs(dy);
+  if (e.touches.length >= 2) {
+    scrollAcc += dy;
+    if (Math.abs(scrollAcc) > 28) { sendM({ t: 'k', key: scrollAcc < 0 ? 'KEY_DOWN' : 'KEY_UP' }); scrollAcc = 0; }
+  } else {
+    movePad(dx * sens(), dy * sens());
+  }
+}, { passive: false });
+pad.addEventListener('touchend', (e) => {
+  e.preventDefault();
+  if (e.touches.length) { last = centre(e.touches); return; }
+  pad.classList.remove('live');
+  if (travel < 10 && performance.now() - startT < 260) { navigator.vibrate?.(8); sendM(maxFingers >= 2 ? { t: 'k', key: 'KEY_RETURN' } : { t: 'c' }); }
+  maxFingers = 0; last = null;
+}, { passive: false });
+pad.addEventListener('touchcancel', () => { pad.classList.remove('live'); maxFingers = 0; last = null; });
+$('#lclick').onclick = () => { navigator.vibrate?.(8); sendM({ t: 'c' }); };
+
+/* air mouse: hold the button and turn or tilt the phone */
+let aimLast = 0;
+function onMotion(e) {
+  const r = e.rotationRate, now = performance.now();
+  if (!r || !aimLast) { aimLast = now; return; }
+  const dt = Math.min(now - aimLast, 50) / 1000; aimLast = now;
+  const g = sens() * 18;
+  movePad(-(r.alpha || 0) * dt * g, -(r.beta || 0) * dt * g);
+}
+function aimStart(e) {
+  e.preventDefault();
+  if (!window.isSecureContext || !('DeviceMotionEvent' in window)) {
+    $('#padNote').textContent = 'Aiming with your phone needs a secure page. Open the https:// address of the remote, then reload.'; return;
+  }
+  mouseSocket(); aimLast = 0; $('#aim').classList.add('on'); window.addEventListener('devicemotion', onMotion);
+}
+function aimStop() { window.removeEventListener('devicemotion', onMotion); $('#aim').classList.remove('on'); }
+const aim = $('#aim');
+aim.addEventListener('pointerdown', aimStart);
+['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => aim.addEventListener(ev, aimStop));
+document.addEventListener('visibilitychange', aimStop);
+
+/* type text and YouTube links */
+const sendTyped = async (enter) => {
+  const text = $('#typeText').value;
+  try { await api('/api/text', { text, enter }); toast(enter ? 'Sent and searching' : 'Sent'); } catch (e) { toast(e.message, true); }
+};
+$('#sendText').onclick = () => sendTyped(false);
+$('#sendSearch').onclick = () => sendTyped(true);
+$('#typeText').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendTyped(true); } });
+
+const findLink = (t) => (String(t || '').match(/https?:\/\/\S+/) || [''])[0];
+async function playYoutube(raw) {
+  const url = findLink(raw) || raw.trim();
+  toast('Opening on TV…');
+  try { await api('/api/youtube', { url }); toast('Sent to YouTube on the TV'); $('#ytUrl').value = ''; } catch (e) { toast(e.message, true); }
+}
+$('#playYt').onclick = () => playYoutube($('#ytUrl').value);
+$('#ytUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') playYoutube($('#ytUrl').value); });
+if (location.pathname === '/share') {
+  const q = new URLSearchParams(location.search);
+  const shared = [q.get('url'), q.get('text'), q.get('title')].map(findLink).find(Boolean) || '';
+  history.replaceState(null, '', '/');
+  if (shared) playYoutube(shared); else toast('No link found in what you shared', true);
+}
+
+/* install as an app */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+let installEvent = null;
+const dismissed = () => { try { return localStorage.getItem('installDismissed') === '1'; } catch { return false; } };
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); installEvent = e;
+  if (!dismissed()) $('#install').hidden = false;
+});
+$('#installBtn').onclick = async () => {
+  if (!installEvent) return;
+  installEvent.prompt(); await installEvent.userChoice; installEvent = null; $('#install').hidden = true;
+};
+$('#installX').onclick = () => { $('#install').hidden = true; try { localStorage.setItem('installDismissed', '1'); } catch {} };
+window.addEventListener('appinstalled', () => { $('#install').hidden = true; toast('Installed'); });
+
+renderQuick();
+refresh().then((c) => { if (!c.ip) setTimeout(() => dlg.showModal(), 300); else loadApps(); });
+</script>
+</body>
+</html>

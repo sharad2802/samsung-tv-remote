@@ -1,0 +1,10 @@
+node_modules/
+config.json
+certs/
+*.log
+.DS_Store
+graphify-out/cache/
+graphify-out/.graphify_*
+# Brand logos are the trademarks of their owners; add your own SVGs locally.
+# Remove this line if you are happy to publish them.
+public/icons/apps/*.svg
